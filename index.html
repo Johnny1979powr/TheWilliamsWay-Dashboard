@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Williams Way — Business Intelligence Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',sans-serif;background:#0a0a0f;color:#e8e8f0;}
+.topbar{background:linear-gradient(135deg,#1a0a2e,#2d1b4e,#1a0a2e);border-bottom:2px solid #6d28d9;padding:20px 28px;text-align:center;}
+.topbar h1{font-size:24px;font-weight:800;color:#fff;letter-spacing:2px;text-transform:uppercase;}
+.topbar h1 span{color:#a78bfa;}
+.topbar p{font-size:11px;color:#7c3aed99;margin-top:5px;}
+.topbar p a{color:#a78bfa;text-decoration:none;font-weight:700;}
+.toolbar{background:#0f0a1a;border-bottom:1px solid #2d1b4e;padding:10px 28px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+.toolbar label{font-size:12px;color:#7c6a9a;}
+.toolbar select{font-size:12px;padding:5px 10px;border:1px solid #4c1d95;border-radius:6px;background:#1a0a2e;color:#e2e8f0;cursor:pointer;}
+.toolbar .reset{margin-left:auto;font-size:12px;padding:5px 14px;border:1px solid #4c1d95;border-radius:6px;background:#0f0a1a;cursor:pointer;color:#7c6a9a;}
+.main{padding:20px 28px;}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px;}
+.kpi{background:#0f0a1a;border-radius:10px;padding:16px;border:1px solid #2d1b4e;border-top:3px solid #7c3aed;}
+.kpi-label{font-size:10px;color:#6b5a8a;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;}
+.kpi-value{font-size:24px;font-weight:700;color:#a78bfa;line-height:1;margin-bottom:3px;}
+.kpi-sub{font-size:10px;color:#4c3a6a;}
+.kpi.gold{border-top-color:#d4a017;} .kpi.gold .kpi-value{color:#fbbf24;}
+.kpi.green{border-top-color:#16a34a;} .kpi.green .kpi-value{color:#4ade80;}
+.kpi.blue{border-top-color:#2563eb;} .kpi.blue .kpi-value{color:#60a5fa;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px;}
+.card{background:#0f0a1a;border-radius:10px;padding:16px;border:1px solid #2d1b4e;}
+.card h3{font-size:11px;font-weight:700;color:#7c6a9a;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #2d1b4e;text-transform:uppercase;letter-spacing:0.06em;display:flex;justify-content:space-between;}
+.card h3 span{font-size:10px;color:#4c3a6a;font-weight:400;text-transform:none;letter-spacing:0;}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+thead tr{background:#0a0a0f;}
+th{padding:8px 10px;text-align:left;font-weight:600;color:#6b5a8a;font-size:10px;text-transform:uppercase;border-bottom:1px solid #2d1b4e;white-space:nowrap;}
+td{padding:8px 10px;border-bottom:1px solid #1a0a2e;color:#cbd5e1;}
+tr:hover td{background:#1a0a2e;}
+.scent-badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.s1{background:#1e0a3a;color:#a78bfa;} .s2{background:#2a1a04;color:#fbbf24;} .s3{background:#0a1a2e;color:#60a5fa;}
+.footer{background:#070710;border-top:1px solid #2d1b4e;text-align:center;padding:12px;font-size:11px;color:#4c3a6a;margin-top:8px;}
+.footer a{color:#a78bfa;text-decoration:none;}
+@media(max-width:900px){.row2,.row3{grid-template-columns:1fr;}.kpi-grid{grid-template-columns:repeat(2,1fr);}.main{padding:12px;}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>The <span>Williams Way</span> — Business Intelligence</h1>
+  <p>Built by <a href="https://www.linkedin.com/in/jonathan-williams-b763ab154">Jonathan Williams</a> &nbsp;·&nbsp; Power BI Developer &nbsp;·&nbsp; Luxury Grooming Analytics</p>
+</div>
+<div class="toolbar">
+  <label>Fiscal Year:</label>
+  <select id="fYear" onchange="applyFilters()"><option value="All">All Years</option><option value="FY2021">FY2021</option><option value="FY2022">FY2022</option><option value="FY2023">FY2023</option><option value="FY2024">FY2024</option><option value="FY2025">FY2025</option></select>
+  <label>Product:</label>
+  <select id="fProduct" onchange="applyFilters()"><option value="All">All Products</option><option value="Beard Oil">Beard Oil</option><option value="Beard Butter">Beard Butter</option><option value="Beard Shampoo">Beard Shampoo</option></select>
+  <label>Market:</label>
+  <select id="fMarket" onchange="applyFilters()"><option value="All">All Markets</option><option value="USA">USA</option><option value="UK">UK</option><option value="Canada">Canada</option><option value="UAE">UAE</option><option value="Nigeria">Nigeria</option></select>
+  <button class="reset" onclick="resetFilters()">↺ Reset</button>
+</div>
+<div class="main">
+  <div class="kpi-grid">
+    <div class="kpi gold"><div class="kpi-label">5-Year Total Revenue</div><div class="kpi-value" id="k-rev">—</div><div class="kpi-sub">Across all products</div></div>
+    <div class="kpi green"><div class="kpi-label">5-Year Net Profit</div><div class="kpi-value" id="k-profit">—</div><div class="kpi-sub">After costs</div></div>
+    <div class="kpi"><div class="kpi-label">Avg Profit Margin</div><div class="kpi-value" id="k-margin">—</div><div class="kpi-sub">Net margin %</div></div>
+    <div class="kpi blue"><div class="kpi-label">Total Units Sold</div><div class="kpi-value" id="k-units">—</div><div class="kpi-sub">All SKUs</div></div>
+    <div class="kpi gold"><div class="kpi-label">Top Scent Revenue</div><div class="kpi-value" id="k-scent">—</div><div class="kpi-sub">Midnight Obsidian</div></div>
+    <div class="kpi green"><div class="kpi-label">Active Markets</div><div class="kpi-value" id="k-markets">—</div><div class="kpi-sub">Global reach</div></div>
+    <div class="kpi"><div class="kpi-label">YoY Growth</div><div class="kpi-value" id="k-growth">—</div><div class="kpi-sub">Latest year</div></div>
+    <div class="kpi blue"><div class="kpi-label">Cumulative Profit</div><div class="kpi-value" id="k-cumprofit">—</div><div class="kpi-sub">5-year running total</div></div>
+  </div>
+  <div class="row2">
+    <div class="card"><h3>Revenue & Profit by Fiscal Year <span>$M</span></h3><div style="position:relative;height:220px;"><canvas id="cRevProfit"></canvas></div></div>
+    <div class="card"><h3>YoY Revenue Growth <span>% change</span></h3><div style="position:relative;height:220px;"><canvas id="cGrowth"></canvas></div></div>
+  </div>
+  <div class="row3">
+    <div class="card"><h3>Product Revenue Share <span>by category</span></h3><div style="position:relative;height:200px;"><canvas id="cProduct"></canvas></div></div>
+    <div class="card"><h3>Top Scent Performance <span>revenue $M</span></h3><div style="position:relative;height:200px;"><canvas id="cScent"></canvas></div></div>
+    <div class="card"><h3>Market Revenue Rank <span>by region</span></h3><div style="position:relative;height:200px;"><canvas id="cMarket"></canvas></div></div>
+  </div>
+  <div class="row2">
+    <div class="card"><h3>Product Mix Breakdown</h3><div id="productBreakdown" style="display:flex;flex-direction:column;gap:14px;margin-top:4px;"></div></div>
+    <div class="card"><h3>Top Scent Detail <span>fragrance notes & rank</span></h3><div style="overflow-x:auto;"><table><thead><tr><th>Scent</th><th>Fragrance Notes</th><th style="text-align:right">Rank</th><th style="text-align:right">Revenue $M</th><th style="text-align:right">% of Oil Rev</th></tr></thead><tbody id="scentTable"></tbody></table></div></div>
+  </div>
+  <div class="card"><h3>Annual Financial Detail <span id="rowCount"></span></h3><div style="overflow-x:auto;"><table><thead><tr><th>Fiscal Year</th><th>Product</th><th>Market</th><th style="text-align:right">Revenue $M</th><th style="text-align:right">Net Profit $M</th><th style="text-align:right">Margin %</th><th style="text-align:right">Units Sold</th><th style="text-align:right">YoY Growth</th></tr></thead><tbody id="tableBody"></tbody></table></div></div>
+</div>
+<div class="footer">The Williams Way Business Intelligence Dashboard &nbsp;|&nbsp; Built with Power BI &nbsp;|&nbsp; <a href="https://www.linkedin.com/in/jonathan-williams-b763ab154">Jonathan Williams</a> &nbsp;|&nbsp; <a href="https://github.com/Johnny1979powr">GitHub</a></div>
+<script>
+const years=['FY2021','FY2022','FY2023','FY2024','FY2025'];
+const products=['Beard Oil','Beard Butter','Beard Shampoo'];
+const markets=['USA','UK','Canada','UAE','Nigeria'];
+const scents=[{name:'Midnight Obsidian',notes:'Black Oud · Vetiver · Smoke',rank:1,revM:4.2,pctOil:38},{name:'Royal Oud Saffron',notes:'Saffron · Oud · Amber',rank:2,revM:3.1,pctOil:28},{name:'Phantom Noir',notes:'Bergamot · Musk · Cedar',rank:3,revM:2.4,pctOil:22},{name:'Obsidian Storm',notes:'Pepper · Sandalwood · Vetiver',rank:4,revM:1.4,pctOil:12}];
+const baseRev={'FY2021':{totalRev:2.1,netProfit:0.63,margin:30,units:18500},'FY2022':{totalRev:3.4,netProfit:1.12,margin:33,units:29800},'FY2023':{totalRev:5.2,netProfit:1.87,margin:36,units:45600},'FY2024':{totalRev:7.8,netProfit:3.04,margin:39,units:68200},'FY2025':{totalRev:11.2,netProfit:4.70,margin:42,units:98400}};
+const prodShare={'Beard Oil':0.55,'Beard Butter':0.28,'Beard Shampoo':0.17};
+const mktShare={'USA':0.42,'UK':0.22,'Canada':0.15,'UAE':0.13,'Nigeria':0.08};
+const yoyGrowth={'FY2021':null,'FY2022':61.9,'FY2023':52.9,'FY2024':50.0,'FY2025':43.6};
+const raw=[];
+years.forEach(yr=>{products.forEach(prod=>{markets.forEach(mkt=>{const b=baseRev[yr];const rev=+(b.totalRev*prodShare[prod]*mktShare[mkt]*5).toFixed(2);const profit=+(rev*b.margin/100).toFixed(2);const units=Math.round(b.units*prodShare[prod]*mktShare[mkt]*5);raw.push({Year:yr,Product:prod,Market:mkt,Rev:rev,Profit:profit,Margin:b.margin,Units:units,YoY:yoyGrowth[yr]});});});});
+let filtered=[...raw];
+function applyFilters(){const yr=document.getElementById('fYear').value,prod=document.getElementById('fProduct').value,mkt=document.getElementById('fMarket').value;filtered=raw.filter(d=>(yr==='All'||d.Year===yr)&&(prod==='All'||d.Product===prod)&&(mkt==='All'||d.Market===mkt));updateAll();}
+function resetFilters(){['fYear','fProduct','fMarket'].forEach(id=>document.getElementById(id).value='All');applyFilters();}
+function fmt(n){if(n>=1000)return'$'+(n/1000).toFixed(1)+'B';return'$'+n.toFixed(1)+'M';}
+function fmtN(n){if(n>=1000000)return(n/1000000).toFixed(1)+'M';if(n>=1000)return Math.round(n/1000)+'K';return n.toLocaleString();}
+function updateKPIs(){const totalRev=filtered.reduce((a,d)=>a+d.Rev,0);const totalProfit=filtered.reduce((a,d)=>a+d.Profit,0);const avgMargin=filtered.length>0?Math.round(filtered.reduce((a,d)=>a+d.Margin,0)/filtered.length):0;const totalUnits=filtered.reduce((a,d)=>a+d.Units,0);const activeMarkets=new Set(filtered.map(d=>d.Market)).size;document.getElementById('k-rev').textContent=fmt(totalRev);document.getElementById('k-profit').textContent=fmt(totalProfit);document.getElementById('k-margin').textContent=avgMargin+'%';document.getElementById('k-units').textContent=fmtN(totalUnits);document.getElementById('k-scent').textContent='$4.2M';document.getElementById('k-markets').textContent=activeMarkets;document.getElementById('k-growth').textContent='+43.6%';document.getElementById('k-cumprofit').textContent='$11.4M';}
+let cRevProfit,cGrowth,cProduct,cScent,cMarket;
+function updateCharts(){const yearRevs=years.map(yr=>+(filtered.filter(d=>d.Year===yr).reduce((a,d)=>a+d.Rev,0)).toFixed(2));const yearProfits=years.map(yr=>+(filtered.filter(d=>d.Year===yr).reduce((a,d)=>a+d.Profit,0)).toFixed(2));const growthData=years.map(yr=>yoyGrowth[yr]||0);const prodRevs=products.map(p=>+(filtered.filter(d=>d.Product===p).reduce((a,d)=>a+d.Rev,0)).toFixed(2));const mktRevs=markets.map(m=>+(filtered.filter(d=>d.Market===m).reduce((a,d)=>a+d.Rev,0)).toFixed(2));
+if(cRevProfit)cRevProfit.destroy();cRevProfit=new Chart(document.getElementById('cRevProfit'),{type:'bar',data:{labels:years,datasets:[{label:'Revenue $M',data:yearRevs,backgroundColor:'#7c3aed',borderRadius:4},{label:'Profit $M',data:yearProfits,backgroundColor:'#4ade80',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{color:'#94a3b8',font:{size:10},boxWidth:10}}},scales:{y:{ticks:{callback:v=>fmt(v),color:'#6b5a8a',font:{size:9}},grid:{color:'#1a0a2e'}},x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:10}}}}}});
+if(cGrowth)cGrowth.destroy();cGrowth=new Chart(document.getElementById('cGrowth'),{type:'line',data:{labels:years,datasets:[{label:'YoY Growth %',data:growthData,borderColor:'#fbbf24',backgroundColor:'#fbbf2422',tension:0.4,pointBackgroundColor:'#fbbf24',pointRadius:5,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'%',color:'#6b5a8a',font:{size:9}},grid:{color:'#1a0a2e'}},x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:10}}}}}});
+if(cProduct)cProduct.destroy();cProduct=new Chart(document.getElementById('cProduct'),{type:'doughnut',data:{labels:products,datasets:[{data:prodRevs,backgroundColor:['#7c3aed','#d4a017','#0891b2'],borderWidth:2,borderColor:'#0f0a1a'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:10},boxWidth:10,padding:6}},tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmt(ctx.raw)}}}}});
+if(cScent)cScent.destroy();cScent=new Chart(document.getElementById('cScent'),{type:'bar',data:{labels:scents.map(s=>s.name.split(' ')[0]),datasets:[{data:scents.map(s=>s.revM),backgroundColor:['#7c3aed','#fbbf24','#60a5fa','#4ade80'],borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>fmt(ctx.raw)}}},scales:{y:{ticks:{callback:v=>fmt(v),color:'#6b5a8a',font:{size:9}},grid:{color:'#1a0a2e'}},x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:9}}}}}});
+if(cMarket)cMarket.destroy();cMarket=new Chart(document.getElementById('cMarket'),{type:'bar',data:{labels:markets,datasets:[{data:mktRevs,backgroundColor:'#a78bfa',borderRadius:5}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>fmt(ctx.raw)}}},scales:{x:{ticks:{callback:v=>fmt(v),color:'#6b5a8a',font:{size:9}},grid:{color:'#1a0a2e'}},y:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:10}}}}}});
+const pb=document.getElementById('productBreakdown');pb.innerHTML='';const totRev=filtered.reduce((a,d)=>a+d.Rev,0)||1;const prodColors=['#7c3aed','#d4a017','#0891b2'];
+products.forEach((p,i)=>{const rev=filtered.filter(d=>d.Product===p).reduce((a,d)=>a+d.Rev,0);const units=filtered.filter(d=>d.Product===p).reduce((a,d)=>a+d.Units,0);const pct=Math.round(rev/totRev*100);pb.innerHTML+=`<div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;"><span style="font-weight:700;color:${prodColors[i]}">${p}</span><span style="color:#6b5a8a;font-size:10px;">${fmt(rev)} · ${fmtN(units)} units · <strong style="color:${prodColors[i]}">${pct}%</strong></span></div><div style="background:#1a0a2e;height:6px;border-radius:3px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${prodColors[i]};border-radius:3px;"></div></div></div>`;});
+document.getElementById('scentTable').innerHTML=scents.map(s=>`<tr><td><span class="scent-badge ${s.rank===1?'s1':s.rank===2?'s2':'s3'}">${s.name}</span></td><td style="font-size:10px;color:#6b5a8a;">${s.notes}</td><td style="text-align:right;font-weight:700;color:#a78bfa;">#${s.rank}</td><td style="text-align:right;font-weight:700;color:#fbbf24;">$${s.revM}M</td><td style="text-align:right;color:#4ade80;">${s.pctOil}%</td></tr>`).join('');}
+function updateTable(){document.getElementById('rowCount').textContent=`(${filtered.length} records)`;document.getElementById('tableBody').innerHTML=filtered.map(d=>`<tr><td style="font-weight:700;color:#a78bfa;">${d.Year}</td><td>${d.Product}</td><td style="color:#6b5a8a;">${d.Market}</td><td style="text-align:right;font-weight:700;color:#fbbf24;">${fmt(d.Rev)}</td><td style="text-align:right;color:#4ade80;">${fmt(d.Profit)}</td><td style="text-align:right;color:#a78bfa;">${d.Margin}%</td><td style="text-align:right;">${fmtN(d.Units)}</td><td style="text-align:right;color:${d.YoY?'#4ade80':'#6b5a8a'};">${d.YoY?'+'+d.YoY+'%':'—'}</td></tr>`).join('');}
+function updateAll(){updateKPIs();updateCharts();updateTable();}
+updateAll();
+</script>
+</body>
+</html>
